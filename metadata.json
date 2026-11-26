@@ -1,0 +1,6 @@
+{
+  "name": "Email Shield AI Security & Spam Detection",
+  "description": "Enterprise-grade AI email spam and phishing detection platform with real-time security reports, URL risk scanning, trusted sender whitelisting, and PDF/Excel analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

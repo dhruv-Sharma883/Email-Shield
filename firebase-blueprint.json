@@ -1,0 +1,231 @@
+{
+  "entities": {
+    "EmailLog": {
+      "title": "EmailLog",
+      "description": "Represents an email analyzed for spam, phishing, suspicious keywords, and malicious URLs.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this email analysis record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderEmail": {
+          "type": "string",
+          "description": "Sender email address of the analyzed message.",
+          "minLength": 3,
+          "maxLength": 256
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject line of the analyzed email.",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "body": {
+          "type": "string",
+          "description": "Body content of the analyzed email.",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "classification": {
+          "type": "string",
+          "description": "Classification verdict assigned by the ML/AI analyzer.",
+          "enum": ["Not Spam", "Suspicious", "Spam", "Phishing"]
+        },
+        "confidenceScore": {
+          "type": "number",
+          "description": "Confidence percentage score from 0 to 100."
+        },
+        "riskLevel": {
+          "type": "string",
+          "description": "Severity level of the identified threat.",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "flaggedKeywords": {
+          "type": "array",
+          "description": "List of suspicious or phishing keywords detected in the communication (max 15)."
+        },
+        "extractedUrls": {
+          "type": "array",
+          "description": "List of URLs extracted from the email body or entered for inspection (max 10)."
+        },
+        "securityReport": {
+          "type": "string",
+          "description": "Detailed security analysis report explaining the classification and indicators.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "recommendations": {
+          "type": "array",
+          "description": "Actionable recommendations for enhanced account protection (max 8)."
+        },
+        "dateStr": {
+          "type": "string",
+          "description": "Date of analysis in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "monthStr": {
+          "type": "string",
+          "description": "Month of analysis in YYYY-MM format for monthly trend charts.",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "whitelistedApply": {
+          "type": "boolean",
+          "description": "Whether the sender was recognized on the user's trusted sender whitelist."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the log was created."
+        }
+      },
+      "required": [
+        "userId",
+        "senderEmail",
+        "subject",
+        "body",
+        "classification",
+        "confidenceScore",
+        "riskLevel",
+        "flaggedKeywords",
+        "extractedUrls",
+        "securityReport",
+        "recommendations",
+        "dateStr",
+        "monthStr",
+        "whitelistedApply",
+        "createdAt"
+      ]
+    },
+    "WhitelistEntry": {
+      "title": "WhitelistEntry",
+      "description": "Represents a trusted sender email or domain whitelisted by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this whitelist entry.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderPattern": {
+          "type": "string",
+          "description": "Trusted email address or domain pattern (e.g., security@company.com or @trusted.org).",
+          "minLength": 3,
+          "maxLength": 256
+        },
+        "label": {
+          "type": "string",
+          "description": "Organization or contact label for this trusted sender.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "trustNote": {
+          "type": "string",
+          "description": "Reason or verification note for whitelisting this sender.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "description": "Active status of the whitelist rule.",
+          "enum": ["Active", "Paused"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the whitelist entry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the whitelist entry was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "senderPattern",
+        "label",
+        "trustNote",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UrlScanLog": {
+      "title": "UrlScanLog",
+      "description": "Represents a standalone suspicious URL or link risk inspection record.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who performed the URL risk check.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "url": {
+          "type": "string",
+          "description": "The inspected URL or link.",
+          "minLength": 4,
+          "maxLength": 1024
+        },
+        "domain": {
+          "type": "string",
+          "description": "Extracted hostname or domain from the URL.",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "riskScore": {
+          "type": "number",
+          "description": "Risk score from 0 to 100."
+        },
+        "verdict": {
+          "type": "string",
+          "description": "Classification verdict for the link.",
+          "enum": ["Safe", "Suspicious", "Malicious"]
+        },
+        "findings": {
+          "type": "array",
+          "description": "Specific URL threat indicators found (max 10)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the URL scan was saved."
+        }
+      },
+      "required": [
+        "userId",
+        "url",
+        "domain",
+        "riskScore",
+        "verdict",
+        "findings",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/email_logs/{logId}": {
+      "schema": "EmailLog",
+      "description": "Stores user-specific analyzed email threat logs and classification reports."
+    },
+    "/whitelist/{entryId}": {
+      "schema": "WhitelistEntry",
+      "description": "Stores user-specific trusted sender whitelist rules."
+    },
+    "/url_scans/{scanId}": {
+      "schema": "UrlScanLog",
+      "description": "Stores user-specific standalone URL and link risk inspection records."
+    }
+  }
+}

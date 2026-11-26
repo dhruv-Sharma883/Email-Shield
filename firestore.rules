@@ -1,0 +1,240 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 & Phase 4.1: Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Reusable Hardened Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Pillar 5: Total Array Guarding for String Lists
+    function isValidBoundedStringArray(arr, maxItems, maxItemLen) {
+      return arr is list &&
+        arr.size() <= maxItems &&
+        (arr.size() == 0 || (arr[0] is string && arr[0].size() <= maxItemLen));
+    }
+
+    // Pillar 2: Validation Blueprint for EmailLog
+    function isValidEmailLog(data) {
+      return data.keys().hasAll([
+          'userId',
+          'senderEmail',
+          'subject',
+          'body',
+          'classification',
+          'confidenceScore',
+          'riskLevel',
+          'flaggedKeywords',
+          'extractedUrls',
+          'securityReport',
+          'recommendations',
+          'dateStr',
+          'monthStr',
+          'whitelistedApply',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId',
+          'senderEmail',
+          'subject',
+          'body',
+          'classification',
+          'confidenceScore',
+          'riskLevel',
+          'flaggedKeywords',
+          'extractedUrls',
+          'securityReport',
+          'recommendations',
+          'dateStr',
+          'monthStr',
+          'whitelistedApply',
+          'createdAt'
+        ]) &&
+        data.userId is string &&
+        data.userId.size() >= 1 &&
+        data.userId.size() <= 128 &&
+        data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.userId == request.auth.uid &&
+        data.senderEmail is string &&
+        data.senderEmail.size() >= 3 &&
+        data.senderEmail.size() <= 256 &&
+        data.subject is string &&
+        data.subject.size() >= 1 &&
+        data.subject.size() <= 300 &&
+        data.body is string &&
+        data.body.size() >= 1 &&
+        data.body.size() <= 8000 &&
+        data.classification is string &&
+        data.classification.size() <= 20 &&
+        data.classification in ['Not Spam', 'Suspicious', 'Spam', 'Phishing'] &&
+        data.confidenceScore is number &&
+        data.confidenceScore >= 0 &&
+        data.confidenceScore <= 100 &&
+        data.riskLevel is string &&
+        data.riskLevel.size() <= 20 &&
+        data.riskLevel in ['Low', 'Medium', 'High', 'Critical'] &&
+        isValidBoundedStringArray(data.flaggedKeywords, 15, 100) &&
+        isValidBoundedStringArray(data.extractedUrls, 10, 1024) &&
+        data.securityReport is string &&
+        data.securityReport.size() >= 1 &&
+        data.securityReport.size() <= 2000 &&
+        isValidBoundedStringArray(data.recommendations, 8, 300) &&
+        data.dateStr is string &&
+        data.dateStr.size() == 10 &&
+        data.dateStr.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.monthStr is string &&
+        data.monthStr.size() == 7 &&
+        data.monthStr.matches('^[0-9]{4}-[0-9]{2}$') &&
+        data.whitelistedApply is bool &&
+        data.createdAt is timestamp;
+    }
+
+    // Pillar 2: Validation Blueprint for WhitelistEntry
+    function isValidWhitelistEntry(data) {
+      return data.keys().hasAll([
+          'userId',
+          'senderPattern',
+          'label',
+          'trustNote',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId',
+          'senderPattern',
+          'label',
+          'trustNote',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.userId is string &&
+        data.userId.size() >= 1 &&
+        data.userId.size() <= 128 &&
+        data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.userId == request.auth.uid &&
+        data.senderPattern is string &&
+        data.senderPattern.size() >= 3 &&
+        data.senderPattern.size() <= 256 &&
+        data.label is string &&
+        data.label.size() >= 1 &&
+        data.label.size() <= 120 &&
+        data.trustNote is string &&
+        data.trustNote.size() >= 1 &&
+        data.trustNote.size() <= 500 &&
+        data.status is string &&
+        data.status.size() <= 20 &&
+        data.status in ['Active', 'Paused'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Pillar 2: Validation Blueprint for UrlScanLog
+    function isValidUrlScanLog(data) {
+      return data.keys().hasAll([
+          'userId',
+          'url',
+          'domain',
+          'riskScore',
+          'verdict',
+          'findings',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId',
+          'url',
+          'domain',
+          'riskScore',
+          'verdict',
+          'findings',
+          'createdAt'
+        ]) &&
+        data.userId is string &&
+        data.userId.size() >= 1 &&
+        data.userId.size() <= 128 &&
+        data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.userId == request.auth.uid &&
+        data.url is string &&
+        data.url.size() >= 4 &&
+        data.url.size() <= 1024 &&
+        data.domain is string &&
+        data.domain.size() >= 1 &&
+        data.domain.size() <= 256 &&
+        data.riskScore is number &&
+        data.riskScore >= 0 &&
+        data.riskScore <= 100 &&
+        data.verdict is string &&
+        data.verdict.size() <= 20 &&
+        data.verdict in ['Safe', 'Suspicious', 'Malicious'] &&
+        isValidBoundedStringArray(data.findings, 10, 300) &&
+        data.createdAt is timestamp;
+    }
+
+    // Collection 1: /email_logs/{logId}
+    match /email_logs/{logId} {
+      allow get: if isVerifiedUser() && isValidId(logId) && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && existing().userId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(logId) &&
+        isValidEmailLog(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(logId) && existing().userId == request.auth.uid;
+    }
+
+    // Collection 2: /whitelist/{entryId}
+    match /whitelist/{entryId} {
+      allow get: if isVerifiedUser() && isValidId(entryId) && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && existing().userId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(entryId) &&
+        isValidWhitelistEntry(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(entryId) &&
+        isValidWhitelistEntry(incoming()) &&
+        existing().userId == request.auth.uid &&
+        incoming().userId == existing().userId &&
+        incoming().senderPattern == existing().senderPattern &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'label', 'trustNote', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(entryId) && existing().userId == request.auth.uid;
+    }
+
+    // Collection 3: /url_scans/{scanId}
+    match /url_scans/{scanId} {
+      allow get: if isVerifiedUser() && isValidId(scanId) && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && existing().userId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(scanId) &&
+        isValidUrlScanLog(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(scanId) && existing().userId == request.auth.uid;
+    }
+  }
+}
